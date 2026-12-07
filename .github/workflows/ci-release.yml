@@ -27,13 +27,13 @@ jobs:
       version: ${{ steps.plan.outputs.version }}
       commit: ${{ steps.plan.outputs.commit }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
           ref: ${{ github.event.inputs.release_ref || github.sha }}
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.12.1'
+          node-version: '26.14.0'
       - id: plan
         run: node scripts/release/plan.mjs
   validate:
@@ -55,13 +55,13 @@ jobs:
           --health-timeout 5s
           --health-retries 12
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
         with:
           ref: ${{ needs.plan.outputs.commit }}
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.12.1'
-      - run: npm install -g pnpm@12.4.1
+          node-version: '26.14.0'
+      - run: npm install -g pnpm@12.26.0
       - name: Validate application and release safeguards
         # Test-only auth secret and database; no production secrets in PR jobs.
         env:
@@ -76,11 +76,11 @@ jobs:
           pnpm test
           pnpm release:test
           pnpm build
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@v4.4.1
         with:
           driver: docker
       - name: Validate container build (no publish)
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7.4.0
         with:
           context: .
           push: false
@@ -95,13 +95,13 @@ jobs:
       contents: write
       pull-requests: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.12.1'
-      - run: npm install -g pnpm@12.4.1
+          node-version: '26.14.0'
+      - run: npm install -g pnpm@12.26.0
       - run: pnpm install --frozen-lockfile
       - uses: changesets/action@v1
         with:
@@ -120,7 +120,7 @@ jobs:
     outputs:
       digest: ${{ steps.image.outputs.digest }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
         with:
           ref: ${{ needs.plan.outputs.commit }}
       - name: Reserve immutable release tag
@@ -132,15 +132,15 @@ jobs:
           if ! gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$RELEASE_VERSION" >/dev/null 2>&1; then
             gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/v$RELEASE_VERSION" -f sha="$SOURCE_COMMIT" >/dev/null
           fi
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@v4.4.1
         with:
           driver: docker
-      - uses: docker/login-action@v3
+      - uses: docker/login-action@v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/build-push-action@v6
+      - uses: docker/build-push-action@v7.4.0
         id: image
         with:
           context: .
@@ -163,7 +163,7 @@ jobs:
     runs-on: ubuntu-24.04
     environment: deployment
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
         with:
           ref: ${{ needs.plan.outputs.commit }}
       - name: Trigger operator-configured deployment
