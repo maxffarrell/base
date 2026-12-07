@@ -6,6 +6,8 @@ allowBuilds:
   esbuild: true
 
 overrides:
+  # Keep Better Auth plugins on the same utility types as the core package.
+  '@better-auth/utils': 0.5.2
   # drizzle-kit's deprecated @esbuild-kit loader pins esbuild <0.25 (GHSA-67mh-4wv8-2f99).
   '@esbuild-kit/core-utils>esbuild': ^0.28.0
 
