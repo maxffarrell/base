@@ -17,7 +17,12 @@ if (eventName === 'workflow_dispatch') {
 	if (git('rev-parse', `refs/tags/v${version}^{commit}`) !== commit)
 		throw new Error('Dispatch must check out the release tag');
 	release = true;
-} else if (eventName === 'push' && event.before && !/^0+$/.test(event.before)) {
+} else if (
+	eventName === 'push' &&
+	process.env.GITHUB_REF === 'refs/heads/main' &&
+	event.before &&
+	!/^0+$/.test(event.before)
+) {
 	if (!/^[a-f0-9]{40,64}$/.test(event.before)) throw new Error('Invalid previous commit');
 	const previous = JSON.parse(git('show', `${event.before}:package.json`)).version;
 	if (!stable.test(previous)) throw new Error('Invalid previous version');

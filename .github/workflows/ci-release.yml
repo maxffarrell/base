@@ -1,7 +1,7 @@
 name: CI and release
 on:
   push:
-    branches: [main]
+    branches: [main, 'renovate/**']
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -86,7 +86,7 @@ jobs:
           push: false
   version:
     needs: [plan, validate]
-    if: github.event_name == 'push' && needs.plan.outputs.release != 'true'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.plan.outputs.release != 'true'
     concurrency:
       group: changesets-version-${{ github.repository }}
       cancel-in-progress: false
@@ -112,7 +112,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   release:
     needs: [plan, validate]
-    if: needs.plan.outputs.release == 'true' && github.event_name != 'pull_request'
+    if: needs.plan.outputs.release == 'true' && (github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main')
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -172,4 +172,4 @@ jobs:
           IMAGE_DIGEST: ${{ needs.release.outputs.digest }}
           RELEASE_VERSION: ${{ needs.plan.outputs.version }}
           IMAGE_REPOSITORY: ghcr.io/${{ github.repository }}
-        run: python3 scripts/release/deploy.py
+        run: node scripts/release/deploy.mjs
