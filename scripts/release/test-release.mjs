@@ -134,7 +134,7 @@ test('version command preserves workspace SDK', { timeout: 240000 }, (t) => {
 		'CHANGELOG.md'
 	])
 		copyFileSync(join(source, name), join(root, name));
-	for (const name of ['packages', '.changeset', 'scripts/release'])
+	for (const name of ['packages', '.changeset', 'scripts/release', 'patches'])
 		cpSync(join(source, name), join(root, name), {
 			recursive: true,
 			filter: (path) => !path.includes('node_modules')
