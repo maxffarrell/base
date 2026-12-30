@@ -7,7 +7,7 @@ allowBuilds:
 
 overrides:
   # node-pre-gyp still requests vulnerable tar 7; remove when its upstream range is patched.
-  '@mapbox/node-pre-gyp>tar': 8.0.4
+  '@mapbox/node-pre-gyp>tar': 8.1.9
   # Keep Better Auth plugins on the same utility types as the core package.
   '@better-auth/utils': 0.5.2
   # drizzle-kit's deprecated @esbuild-kit loader pins esbuild <0.25 (GHSA-67mh-4wv8-2f99).
